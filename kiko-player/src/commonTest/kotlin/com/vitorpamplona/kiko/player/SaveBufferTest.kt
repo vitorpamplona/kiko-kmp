@@ -29,6 +29,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
@@ -137,5 +138,72 @@ class SaveBufferTest {
             val saves = SaveBuffer(null, CoroutineScope(StandardTestDispatcher(testScheduler)))
             saves.save("game", values(7))
             assertEquals(7, saves.get("game")?.get(0))
+        }
+
+    /** Fails its first [failures] writes, as a file another program holds open on Windows does. */
+    private class FailingStore(
+        var failures: Int,
+    ) : KikoSaveStore {
+        val writes = ArrayList<Map<String, Int>>()
+        var attempts = 0
+
+        override suspend fun loadAll(): Map<String, IntArray> = emptyMap()
+
+        override suspend fun save(saves: Map<String, IntArray>) {
+            attempts++
+            if (failures > 0) {
+                failures--
+                throw IllegalStateException("the file is in use")
+            }
+            writes.add(saves.mapValues { it.value[0] })
+        }
+    }
+
+    @Test
+    fun aFailedWriteIsRetriedUntilItLands() =
+        runTest {
+            val store = FailingStore(failures = 2)
+            val saves = SaveBuffer(store, CoroutineScope(StandardTestDispatcher(testScheduler)))
+            saves.save("game", values(1))
+            runCurrent()
+            assertEquals(1, store.attempts)
+            // Retried after 2 s, then 4 s, with no new save to wake the writer. On virtual time each
+            // retry also waits out the writer's 1 s spacing, which reads the real clock.
+            advanceTimeBy(3.5.seconds)
+            runCurrent()
+            assertEquals(2, store.attempts)
+            advanceTimeBy(5.seconds)
+            runCurrent()
+            assertEquals(listOf(mapOf("game" to 1)), store.writes)
+            // The writer is still alive: the next save goes out too.
+            saves.save("game", values(2))
+            advanceTimeBy(1.5.seconds)
+            runCurrent()
+            assertEquals(listOf(mapOf("game" to 1), mapOf("game" to 2)), store.writes)
+        }
+
+    @Test
+    fun aSaveMadeAfterAFailureWinsOverTheFailedOne() =
+        runTest {
+            val store = FailingStore(failures = 1)
+            val saves = SaveBuffer(store, CoroutineScope(StandardTestDispatcher(testScheduler)))
+            saves.save("game", values(1))
+            saves.save("other", values(5))
+            runCurrent()
+            saves.save("game", values(2))
+            advanceTimeBy(3.seconds)
+            runCurrent()
+            assertEquals(listOf(mapOf("game" to 2, "other" to 5)), store.writes)
+        }
+
+    @Test
+    fun aFailedFlushKeepsItsBatchAndThrowsNothing() =
+        runTest {
+            val store = FailingStore(failures = 1)
+            val saves = SaveBuffer(store, CoroutineScope(StandardTestDispatcher(testScheduler)))
+            saves.save("game", values(1))
+            saves.close().also { runCurrent() }.let { assertFalse(it.isCancelled) }
+            // The writer wrote first and failed; close's flush found the batch put back and wrote it.
+            assertEquals(listOf(mapOf("game" to 1)), store.writes)
         }
 }

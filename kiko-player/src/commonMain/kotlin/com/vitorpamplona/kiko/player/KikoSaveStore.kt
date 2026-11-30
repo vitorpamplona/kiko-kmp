@@ -20,6 +20,7 @@
  */
 package com.vitorpamplona.kiko.player
 
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -83,11 +84,19 @@ internal class SaveBuffer(
         lazy {
             scope.launch {
                 var lastWrite: TimeMark? = null
+                var failures = 0
                 while (wake.receiveCatching().isSuccess) {
                     val wait = lastWrite?.let { minInterval - it.elapsedNow() } ?: Duration.ZERO
                     if (wait.isPositive()) delay(wait)
                     lastWrite = TimeSource.Monotonic.markNow()
-                    write()
+                    if (write()) {
+                        failures = 0
+                    } else {
+                        // The batch is back in [unsaved]: try again, later each time, without a new save.
+                        failures++
+                        delay(minInterval * (1 shl minOf(failures, MAX_BACKOFF_DOUBLINGS)))
+                        wake.trySend(Unit)
+                    }
                 }
             }
         }
@@ -125,14 +134,34 @@ internal class SaveBuffer(
         return flush()
     }
 
-    private suspend fun write() {
+    /**
+     * Writes what has not been written yet; false when the store failed. A failed batch goes back
+     * into [unsaved] under anything saved since, so a store that can't write for a moment (a file
+     * another program holds open on Windows) loses no checkpoint and stops no later write.
+     */
+    private suspend fun write(): Boolean =
         writing.withLock {
             val batch = unsaved.getAndUpdate { emptyMap() }
-            if (batch.isNotEmpty()) store?.save(batch)
+            if (batch.isEmpty() || store == null) return@withLock true
+            try {
+                store.save(batch)
+                true
+            } catch (e: CancellationException) {
+                putBack(batch)
+                throw e
+            } catch (e: Exception) {
+                putBack(batch)
+                false
+            }
         }
-    }
+
+    /** A newer save of the same id, made while [batch] was being written, wins. */
+    private fun putBack(batch: Map<String, IntArray>) = unsaved.update { batch + it }
 
     private companion object {
         const val MAX_NEW_IDS = 8
+
+        /** Retries wait twice as long after each failure, up to 32 times [minInterval]. */
+        const val MAX_BACKOFF_DOUBLINGS = 5
     }
 }
