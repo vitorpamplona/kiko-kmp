@@ -1,5 +1,6 @@
 import org.jetbrains.kotlin.gradle.ExperimentalWasmDsl
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform)
@@ -88,6 +89,18 @@ kotlin {
                 implementation(libs.kotlin.test)
             }
         }
+    }
+}
+
+// The iOS shared-metadata compile sees both the JetBrains forks and the androidx originals of a
+// few Compose dependencies (savedstate, collection, annotation, navigationevent) and warns
+// "KLIB loader: The same 'unique_name=…' found in more than one library". That comes from the
+// dependency graph, not this code, and the compiler has no strategy that stays silent
+// (-Xklib-duplicated-unique-name-strategy is deny or allow-*-with-warning), so these tasks alone
+// keep warnings as warnings. Every other compilation, this module's included, treats them as errors.
+tasks.withType<KotlinCompilationTask<*>>().configureEach {
+    if (name in setOf("compileIosMainKotlinMetadata", "compileAppleMainKotlinMetadata", "compileNativeMainKotlinMetadata")) {
+        compilerOptions.allWarningsAsErrors.set(false)
     }
 }
 

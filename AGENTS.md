@@ -114,6 +114,9 @@ thread, a frame that never returns) on the JVM; kiko-compose's `ControlsTouchTes
   pieces (`KikoScreen`, `KikoStatus`, `KikoDirectionPad`, `KikoActionButtons`, `kikoKeys`,
   `KikoInput`), `rememberKikoPlayer` and `KikoLabels`.
 - JVM target is 17: a library can't need a newer JVM than the apps that use it.
+- **Compiler warnings are errors** in every Kotlin compilation, tests and demos included (root
+  `build.gradle.kts`; the pre-push hook forces it). `-PwarningsAsErrors=false` turns it off
+  locally while iterating.
 - Commits: conventional commits (`feat:`, `fix:`, …). Never `--no-verify`.
 
 ## Verify, don't guess
