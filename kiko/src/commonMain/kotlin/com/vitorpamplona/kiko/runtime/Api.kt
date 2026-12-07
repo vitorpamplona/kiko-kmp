@@ -190,6 +190,7 @@ internal class Api(
                     gfx.resetPalettes()
                     gfx.resetTransparency()
                 }
+
                 first is LuaTable -> {
                     val p = args.int(1)
                     for (k in first.keys()) {
@@ -198,8 +199,14 @@ internal class Api(
                         gfx.pal(Fix.toInt(c0), Fix.toInt(c1), p)
                     }
                 }
-                args.size == 1 -> gfx.resetPalette(args.int(0))
-                else -> gfx.pal(args.int(0), args.int(1), args.int(2))
+
+                args.size == 1 -> {
+                    gfx.resetPalette(args.int(0))
+                }
+
+                else -> {
+                    gfx.pal(args.int(0), args.int(1), args.int(2))
+                }
             }
         }
         proc("palt") {
@@ -437,15 +444,27 @@ internal class Api(
             val flags = args.int(1)
             val parsed: Int? =
                 when (v) {
-                    is Int -> v
-                    true -> Fix.ONE
-                    false -> 0
+                    is Int -> {
+                        v
+                    }
+
+                    true -> {
+                        Fix.ONE
+                    }
+
+                    false -> {
+                        0
+                    }
+
                     is String -> {
                         val s = v.trim()
                         val n = if (flags and 1 != 0) Fix.parse("0x$s") else Fix.parse(s)
                         if (n != null && flags and 2 != 0) n shr 16 else n
                     }
-                    else -> null
+
+                    else -> {
+                        null
+                    }
                 }
             one(parsed ?: if (flags and 4 != 0) 0 else null)
         }
@@ -746,17 +765,28 @@ internal class Api(
     private fun statValue(n: Int): Values? =
         when (n) {
             1 -> num(Fix.fromDouble(console.cpuLoad()))
+
             4 -> one("")
+
             6 -> one(console.runParam)
+
             30 -> one(devkit() && console.input.hasKey())
+
             31 -> one(if (devkit()) console.input.nextKey() else "")
+
             57 -> one(console.audio.musicPlaying())
+
             100 -> one(console.breadcrumbLabel)
+
             // No id on the original's site: the cart runs locally.
             101 -> one(null)
+
             110, 120, 121 -> one(false)
+
             in 80..85 -> int(Clock.utc()[n - 80])
+
             in 90..95 -> int(Clock.local(console.host.utcOffsetSeconds())[n - 90])
+
             else -> null
         }
 

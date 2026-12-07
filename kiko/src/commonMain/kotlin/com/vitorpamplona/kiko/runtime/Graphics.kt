@@ -921,32 +921,55 @@ internal class Graphics(
                 var sx = x
                 var sy = y
                 when (mode) {
-                    1 -> sx = x / 2
-                    2 -> sy = y / 2
+                    1 -> {
+                        sx = x / 2
+                    }
+
+                    2 -> {
+                        sy = y / 2
+                    }
+
                     3 -> {
                         sx = x / 2
                         sy = y / 2
                     }
-                    5 -> if (x >= 64) sx = 127 - x
-                    6 -> if (y >= 64) sy = 127 - y
+
+                    5 -> {
+                        if (x >= 64) sx = 127 - x
+                    }
+
+                    6 -> {
+                        if (y >= 64) sy = 127 - y
+                    }
+
                     7 -> {
                         if (x >= 64) sx = 127 - x
                         if (y >= 64) sy = 127 - y
                     }
-                    129 -> sx = 127 - x
-                    130 -> sy = 127 - y
+
+                    129 -> {
+                        sx = 127 - x
+                    }
+
+                    130 -> {
+                        sy = 127 - y
+                    }
+
                     131 -> {
                         sx = 127 - x
                         sy = 127 - y
                     }
+
                     133 -> {
                         sx = y
                         sy = 127 - x
                     }
+
                     134 -> {
                         sx = 127 - x
                         sy = 127 - y
                     }
+
                     135 -> {
                         sx = 127 - y
                         sy = x

@@ -68,6 +68,7 @@ internal object PngDecoder {
                     if (interlace != 0) throw Unsupported("interlaced")
                     if (colorType !in intArrayOf(0, 2, 3, 4, 6)) throw Unsupported("color type $colorType")
                 }
+
                 "PLTE" -> {
                     palette =
                         IntArray(length / 3) {
@@ -75,8 +76,14 @@ internal object PngDecoder {
                             (0xff shl 24) or ((bytes[o].toInt() and 0xff) shl 16) or ((bytes[o + 1].toInt() and 0xff) shl 8) or (bytes[o + 2].toInt() and 0xff)
                         }
                 }
-                "IDAT" -> idat.add(bytes.copyOfRange(dataStart, dataStart + length))
-                "IEND" -> break
+
+                "IDAT" -> {
+                    idat.add(bytes.copyOfRange(dataStart, dataStart + length))
+                }
+
+                "IEND" -> {
+                    break
+                }
             }
             pos = dataStart + length + 4
         }

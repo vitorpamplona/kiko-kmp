@@ -1,6 +1,7 @@
 import com.vanniktech.maven.publish.KotlinMultiplatform
 import com.vanniktech.maven.publish.MavenPublishBaseExtension
 import com.vanniktech.maven.publish.SourcesJar
+import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
 
 plugins {
     alias(libs.plugins.kotlinMultiplatform) apply false
@@ -22,7 +23,7 @@ allprojects {
 
             // Same ktlint and header as Amethyst, where this code started, and the other
             // libraries, so a file moved between the repos formats identically on every side.
-            ktlint("1.7.1")
+            ktlint("1.8.0")
             licenseHeaderFile(
                 rootProject.file("spotless/copyright.kt"),
                 "@file:|package|import|class|object|sealed|open|interface|abstract ",
@@ -31,7 +32,20 @@ allprojects {
     }
 }
 
+// Compiler warnings are errors in every Kotlin compilation (each target, tests and the demos
+// included). On by default so local, pre-push and CI builds share compiler arguments;
+// -PwarningsAsErrors=false turns it off locally while iterating.
+val warningsAsErrors =
+    providers
+        .gradleProperty("warningsAsErrors")
+        .map { it.toBoolean() }
+        .orElse(true)
+
 subprojects {
+    tasks.withType<KotlinCompilationTask<*>>().configureEach {
+        compilerOptions.allWarningsAsErrors.set(warningsAsErrors)
+    }
+
     // What every published artifact shares; each module names and describes itself with
     // POM_ARTIFACT_ID, POM_NAME and POM_DESCRIPTION in its own gradle.properties.
     plugins.withId("com.vanniktech.maven.publish") {

@@ -172,8 +172,11 @@ public fun KikoGame(
             val preferred = min(maxWidth.value, maxHeight.value).coerceIn(120f, 200f).dp * if (wide) 0.9f else 0.8f
             val control = if (wide) preferred else min(preferred, (maxWidth - SIDE_GAP * 2 - 8.dp) / 2)
             when {
-                !showTouchControls -> KikoScreen(player, Modifier.fillMaxSize())
-                wide ->
+                !showTouchControls -> {
+                    KikoScreen(player, Modifier.fillMaxSize())
+                }
+
+                wide -> {
                     Row(
                         Modifier.fillMaxSize().padding(horizontal = 16.dp),
                         verticalAlignment = Alignment.CenterVertically,
@@ -183,6 +186,8 @@ public fun KikoGame(
                         KikoScreen(player, Modifier.weight(1f).aspectRatio(1f, matchHeightConstraintsFirst = true))
                         KikoActionButtons(input, Modifier.size(control), labels.actionButtons)
                     }
+                }
+
                 else -> {
                     // The screen takes what the controls leave, so they keep their square size.
                     val screen = min(maxWidth, maxHeight - TOP_GAP - control - BOTTOM_GAP).coerceAtLeast(0.dp)

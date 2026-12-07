@@ -273,27 +273,90 @@ internal class BinExpr(
         val y = b.eval(f)
         if (x is Int && y is Int) {
             when (op) {
-                T.PLUS -> return x + y
-                T.MINUS -> return x - y
-                T.STAR -> return Fix.mul(x, y)
-                T.SLASH -> return Fix.div(x, y)
-                T.PERCENT -> return Fix.mod(x, y)
-                T.BACKSLASH -> return Fix.idiv(x, y)
-                T.LT -> return x < y
-                T.LE -> return x <= y
-                T.GT -> return x > y
-                T.GE -> return x >= y
-                T.EQ -> return x == y
-                T.NE -> return x != y
-                T.AMP -> return x and y
-                T.PIPE -> return x or y
-                T.XOR, T.TILDE -> return x xor y
-                T.SHL -> return Fix.shl(x, y)
-                T.SHR -> return Fix.shr(x, y)
-                T.LSHR -> return Fix.lshr(x, y)
-                T.ROTL -> return Fix.rotl(x, y)
-                T.ROTR -> return Fix.rotr(x, y)
-                T.CARET -> return Fix.pow(x, y)
+                T.PLUS -> {
+                    return x + y
+                }
+
+                T.MINUS -> {
+                    return x - y
+                }
+
+                T.STAR -> {
+                    return Fix.mul(x, y)
+                }
+
+                T.SLASH -> {
+                    return Fix.div(x, y)
+                }
+
+                T.PERCENT -> {
+                    return Fix.mod(x, y)
+                }
+
+                T.BACKSLASH -> {
+                    return Fix.idiv(x, y)
+                }
+
+                T.LT -> {
+                    return x < y
+                }
+
+                T.LE -> {
+                    return x <= y
+                }
+
+                T.GT -> {
+                    return x > y
+                }
+
+                T.GE -> {
+                    return x >= y
+                }
+
+                T.EQ -> {
+                    return x == y
+                }
+
+                T.NE -> {
+                    return x != y
+                }
+
+                T.AMP -> {
+                    return x and y
+                }
+
+                T.PIPE -> {
+                    return x or y
+                }
+
+                T.XOR, T.TILDE -> {
+                    return x xor y
+                }
+
+                T.SHL -> {
+                    return Fix.shl(x, y)
+                }
+
+                T.SHR -> {
+                    return Fix.shr(x, y)
+                }
+
+                T.LSHR -> {
+                    return Fix.lshr(x, y)
+                }
+
+                T.ROTL -> {
+                    return Fix.rotl(x, y)
+                }
+
+                T.ROTR -> {
+                    return Fix.rotr(x, y)
+                }
+
+                T.CARET -> {
+                    return Fix.pow(x, y)
+                }
+
                 else -> {}
             }
         }

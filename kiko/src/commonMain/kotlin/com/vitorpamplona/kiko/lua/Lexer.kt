@@ -161,86 +161,178 @@ internal class Lexer(
             return Token(T.COMPOUND, startLine, op = op)
         }
         return when (c) {
-            '+' -> if (peekChar() == '=') compound(T.PLUS) else Token(T.PLUS, startLine)
-            '-' -> if (peekChar() == '=') compound(T.MINUS) else Token(T.MINUS, startLine)
-            '*' -> if (peekChar() == '=') compound(T.STAR) else Token(T.STAR, startLine)
-            '/' -> if (peekChar() == '=') compound(T.SLASH) else Token(T.SLASH, startLine)
-            '\\' -> if (peekChar() == '=') compound(T.BACKSLASH) else Token(T.BACKSLASH, startLine)
-            '%' -> if (peekChar() == '=') compound(T.PERCENT) else Token(T.PERCENT, startLine)
-            '&' -> if (peekChar() == '=') compound(T.AMP) else Token(T.AMP, startLine)
-            '|' -> if (peekChar() == '=') compound(T.PIPE) else Token(T.PIPE, startLine)
-            '^' ->
+            '+' -> {
+                if (peekChar() == '=') compound(T.PLUS) else Token(T.PLUS, startLine)
+            }
+
+            '-' -> {
+                if (peekChar() == '=') compound(T.MINUS) else Token(T.MINUS, startLine)
+            }
+
+            '*' -> {
+                if (peekChar() == '=') compound(T.STAR) else Token(T.STAR, startLine)
+            }
+
+            '/' -> {
+                if (peekChar() == '=') compound(T.SLASH) else Token(T.SLASH, startLine)
+            }
+
+            '\\' -> {
+                if (peekChar() == '=') compound(T.BACKSLASH) else Token(T.BACKSLASH, startLine)
+            }
+
+            '%' -> {
+                if (peekChar() == '=') compound(T.PERCENT) else Token(T.PERCENT, startLine)
+            }
+
+            '&' -> {
+                if (peekChar() == '=') compound(T.AMP) else Token(T.AMP, startLine)
+            }
+
+            '|' -> {
+                if (peekChar() == '=') compound(T.PIPE) else Token(T.PIPE, startLine)
+            }
+
+            '^' -> {
                 when {
                     peekChar() == '^' && peekChar(1) == '=' -> {
                         pos++
                         compound(T.XOR)
                     }
+
                     peekChar() == '^' -> {
                         pos++
                         Token(T.XOR, startLine)
                     }
-                    peekChar() == '=' -> compound(T.CARET)
-                    else -> Token(T.CARET, startLine)
+
+                    peekChar() == '=' -> {
+                        compound(T.CARET)
+                    }
+
+                    else -> {
+                        Token(T.CARET, startLine)
+                    }
                 }
-            '#' -> Token(T.HASH, startLine)
-            '@' -> Token(T.AT, startLine)
-            '$' -> Token(T.DOLLAR, startLine)
-            '?' -> Token(T.QUESTION, startLine)
-            '~' ->
+            }
+
+            '#' -> {
+                Token(T.HASH, startLine)
+            }
+
+            '@' -> {
+                Token(T.AT, startLine)
+            }
+
+            '$' -> {
+                Token(T.DOLLAR, startLine)
+            }
+
+            '?' -> {
+                Token(T.QUESTION, startLine)
+            }
+
+            '~' -> {
                 if (peekChar() == '=') {
                     pos++
                     Token(T.NE, startLine)
                 } else {
                     Token(T.TILDE, startLine)
                 }
-            '!' ->
+            }
+
+            '!' -> {
                 if (peekChar() == '=') {
                     pos++
                     Token(T.NE, startLine)
                 } else {
                     throw LuaSyntaxError("unexpected symbol near '!'", startLine)
                 }
-            '=' ->
+            }
+
+            '=' -> {
                 if (peekChar() == '=') {
                     pos++
                     Token(T.EQ, startLine)
                 } else {
                     Token(T.ASSIGN, startLine)
                 }
-            '<' -> less(startLine)
-            '>' -> greater(startLine)
-            '(' -> Token(T.LPAREN, startLine)
-            ')' -> Token(T.RPAREN, startLine)
-            '{' -> Token(T.LBRACE, startLine)
-            '}' -> Token(T.RBRACE, startLine)
-            '[' -> Token(T.LBRACKET, startLine)
-            ']' -> Token(T.RBRACKET, startLine)
-            ';' -> Token(T.SEMI, startLine)
-            ',' -> Token(T.COMMA, startLine)
-            ':' ->
+            }
+
+            '<' -> {
+                less(startLine)
+            }
+
+            '>' -> {
+                greater(startLine)
+            }
+
+            '(' -> {
+                Token(T.LPAREN, startLine)
+            }
+
+            ')' -> {
+                Token(T.RPAREN, startLine)
+            }
+
+            '{' -> {
+                Token(T.LBRACE, startLine)
+            }
+
+            '}' -> {
+                Token(T.RBRACE, startLine)
+            }
+
+            '[' -> {
+                Token(T.LBRACKET, startLine)
+            }
+
+            ']' -> {
+                Token(T.RBRACKET, startLine)
+            }
+
+            ';' -> {
+                Token(T.SEMI, startLine)
+            }
+
+            ',' -> {
+                Token(T.COMMA, startLine)
+            }
+
+            ':' -> {
                 if (peekChar() == ':') {
                     pos++
                     Token(T.DBCOLON, startLine)
                 } else {
                     Token(T.COLON, startLine)
                 }
-            '.' ->
+            }
+
+            '.' -> {
                 when {
                     peekChar() == '.' && peekChar(1) == '.' -> {
                         pos += 2
                         Token(T.DOTS, startLine)
                     }
+
                     peekChar() == '.' && peekChar(1) == '=' -> {
                         pos++
                         compound(T.CONCAT)
                     }
+
                     peekChar() == '.' -> {
                         pos++
                         Token(T.CONCAT, startLine)
                     }
-                    else -> Token(T.DOT, startLine)
+
+                    else -> {
+                        Token(T.DOT, startLine)
+                    }
                 }
-            else -> throw LuaSyntaxError("unexpected symbol near '$c'", startLine)
+            }
+
+            else -> {
+                throw LuaSyntaxError("unexpected symbol near '$c'", startLine)
+            }
         }
     }
 
@@ -258,13 +350,22 @@ internal class Lexer(
             }
         }
         return when {
-            peekChar() == '<' && peekChar(1) == '>' -> take(2, T.ROTL)
-            peekChar() == '<' -> take(1, T.SHL)
+            peekChar() == '<' && peekChar(1) == '>' -> {
+                take(2, T.ROTL)
+            }
+
+            peekChar() == '<' -> {
+                take(1, T.SHL)
+            }
+
             peekChar() == '=' -> {
                 pos++
                 Token(T.LE, line)
             }
-            else -> Token(T.LT, line)
+
+            else -> {
+                Token(T.LT, line)
+            }
         }
     }
 
@@ -282,14 +383,26 @@ internal class Lexer(
             }
         }
         return when {
-            peekChar() == '>' && peekChar(1) == '>' -> take(2, T.LSHR)
-            peekChar() == '>' && peekChar(1) == '<' -> take(2, T.ROTR)
-            peekChar() == '>' -> take(1, T.SHR)
+            peekChar() == '>' && peekChar(1) == '>' -> {
+                take(2, T.LSHR)
+            }
+
+            peekChar() == '>' && peekChar(1) == '<' -> {
+                take(2, T.ROTR)
+            }
+
+            peekChar() == '>' -> {
+                take(1, T.SHR)
+            }
+
             peekChar() == '=' -> {
                 pos++
                 Token(T.GE, line)
             }
-            else -> Token(T.GT, line)
+
+            else -> {
+                Token(T.GT, line)
+            }
         }
     }
 
@@ -301,7 +414,11 @@ internal class Lexer(
                     line++
                     pos++
                 }
-                c == ' ' || c == '\t' || c == '\r' -> pos++
+
+                c == ' ' || c == '\t' || c == '\r' -> {
+                    pos++
+                }
+
                 c == '-' && peekChar(1) == '-' -> {
                     pos += 2
                     if (peekChar() == '[') {
@@ -313,8 +430,14 @@ internal class Lexer(
                     }
                     skipLine()
                 }
-                c == '/' && peekChar(1) == '/' -> skipLine()
-                else -> return
+
+                c == '/' && peekChar(1) == '/' -> {
+                    skipLine()
+                }
+
+                else -> {
+                    return
+                }
             }
         }
     }
@@ -388,23 +511,63 @@ internal class Lexer(
             val e = peekChar()
             pos++
             when (e) {
-                'n' -> sb.append('\n')
-                't' -> sb.append('\t')
-                'r' -> sb.append('\r')
-                'a' -> sb.append('\u0007')
-                'b' -> sb.append('\u0008')
-                'f' -> sb.append('\u000c')
-                'v' -> sb.append('\u000b')
-                '*' -> sb.append('\u0001')
-                '#' -> sb.append('\u0002')
-                '-' -> sb.append('\u0003')
-                '|' -> sb.append('\u0004')
-                '+' -> sb.append('\u0005')
-                '^' -> sb.append('\u0006')
+                'n' -> {
+                    sb.append('\n')
+                }
+
+                't' -> {
+                    sb.append('\t')
+                }
+
+                'r' -> {
+                    sb.append('\r')
+                }
+
+                'a' -> {
+                    sb.append('\u0007')
+                }
+
+                'b' -> {
+                    sb.append('\u0008')
+                }
+
+                'f' -> {
+                    sb.append('\u000c')
+                }
+
+                'v' -> {
+                    sb.append('\u000b')
+                }
+
+                '*' -> {
+                    sb.append('\u0001')
+                }
+
+                '#' -> {
+                    sb.append('\u0002')
+                }
+
+                '-' -> {
+                    sb.append('\u0003')
+                }
+
+                '|' -> {
+                    sb.append('\u0004')
+                }
+
+                '+' -> {
+                    sb.append('\u0005')
+                }
+
+                '^' -> {
+                    sb.append('\u0006')
+                }
+
                 '\n' -> {
                     line++
                     sb.append('\n')
                 }
+
                 'x' -> {
                     val hi = hexDigit(peekChar())
                     val lo = hexDigit(peekChar(1))
@@ -412,12 +575,14 @@ internal class Lexer(
                     pos += 2
                     sb.append((hi * 16 + lo).toChar())
                 }
+
                 'z' -> {
                     while (!atEnd() && (src[pos] == ' ' || src[pos] == '\t' || src[pos] == '\r' || src[pos] == '\n')) {
                         if (src[pos] == '\n') line++
                         pos++
                     }
                 }
+
                 in '0'..'9' -> {
                     var v = e - '0'
                     var n = 1
@@ -429,7 +594,10 @@ internal class Lexer(
                     if (v > 255) throw LuaSyntaxError("decimal escape too large", line)
                     sb.append(v.toChar())
                 }
-                else -> sb.append(e)
+
+                else -> {
+                    sb.append(e)
+                }
             }
         }
     }
