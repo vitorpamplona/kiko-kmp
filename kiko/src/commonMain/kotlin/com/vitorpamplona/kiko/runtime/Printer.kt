@@ -157,7 +157,10 @@ internal class Printer(
         while (i < text.length) {
             val code = text[i++].code and 0xff
             when (code) {
-                0 -> return result(s, stopped = true)
+                0 -> {
+                    return result(s, stopped = true)
+                }
+
                 1 -> {
                     val n = param()
                     if (i < text.length) {
@@ -165,84 +168,134 @@ internal class Printer(
                         repeat(n) { drawChar(s, c, waitFrames) }
                     }
                 }
+
                 2 -> {
                     s.bg = param()
                     s.solid = true
                 }
-                3 -> s.cx += param() - 16
-                4 -> s.cy += param() - 16
+
+                3 -> {
+                    s.cx += param() - 16
+                }
+
+                4 -> {
+                    s.cy += param() - 16
+                }
+
                 5 -> {
                     s.cx += param() - 16
                     s.cy += param() - 16
                 }
+
                 6 -> {
                     if (i >= text.length) break
                     val command = text[i++]
                     when (command) {
-                        in '1'..'9' -> waitFrames(1 shl (command - '1'))
+                        in '1'..'9' -> {
+                            waitFrames(1 shl (command - '1'))
+                        }
+
                         'c' -> {
                             gfx.cls(param())
                             gfx.beginText()
                             s.cx = 0
                             s.cy = 0
                         }
-                        'd' -> s.delay = param()
+
+                        'd' -> {
+                            s.delay = param()
+                        }
+
                         'g' -> {
                             s.cx = s.homeX
                             s.cy = s.homeY
                         }
+
                         'h' -> {
                             s.homeX = s.cx
                             s.homeY = s.cy
                         }
+
                         'j' -> {
                             s.cx = param() * 4
                             s.cy = param() * 4
                         }
-                        'r' -> s.wrapX = param() * 4
-                        's' -> s.tabW = param()
-                        'x' -> s.charW = param()
-                        'y' -> s.charH = param()
+
+                        'r' -> {
+                            s.wrapX = param() * 4
+                        }
+
+                        's' -> {
+                            s.tabW = param()
+                        }
+
+                        'x' -> {
+                            s.charW = param()
+                        }
+
+                        'y' -> {
+                            s.charH = param()
+                        }
+
                         'o' -> {
                             val c = if (i < text.length) text[i++] else '$'
                             s.outlineOnly = c == '!'
                             s.outlineColor = if (c == '$' || c == '!') s.fg else paramDigit(c)
                             s.outlineMask = hex(2)
                         }
-                        '-' -> if (i < text.length) setMode(s, text[i++], false)
+
+                        '-' -> {
+                            if (i < text.length) setMode(s, text[i++], false)
+                        }
+
                         '.', ',' -> {
                             val rows = IntArray(8) { if (i < text.length) text[i++].code and 0xff else 0 }
                             drawOneOff(s, rows, padded = command == ',')
                         }
+
                         ':', ';' -> {
                             val rows = IntArray(8) { hex(2) }
                             drawOneOff(s, rows, padded = command == ';')
                         }
+
                         '@' -> {
                             val addr = hex(4)
                             val count = hex(4)
                             for (k in 0 until count) if (i < text.length) ram[addr + k] = text[i++].code
                         }
+
                         '!' -> {
                             val addr = hex(4)
                             var k = 0
                             while (i < text.length) ram[addr + k++] = text[i++].code
                             return result(s, stopped = true)
                         }
-                        else -> setMode(s, command, true)
+
+                        else -> {
+                            setMode(s, command, true)
+                        }
                     }
                 }
+
                 7 -> {
                     val start = i
                     while (i < text.length && text[i].code > 32) i++
                     audio.playInline(text.substring(start, i))
                 }
-                8 -> s.cx -= (if (s.customFont) ram[FONT] else s.charW) * s.scaleX
+
+                8 -> {
+                    s.cx -= (if (s.customFont) ram[FONT] else s.charW) * s.scaleX
+                }
+
                 9 -> {
                     val tab = maxOf(1, s.tabW)
                     s.cx = s.homeX + ((s.cx - s.homeX) / tab + 1) * tab
                 }
-                10 -> s.newline()
+
+                10 -> {
+                    s.newline()
+                }
+
                 11 -> {
                     // \v: draw a character at an offset from the last one, then put the cursor back.
                     val offset = param()
@@ -257,11 +310,26 @@ internal class Printer(
                         s.cy = keepY
                     }
                 }
-                12 -> s.fg = param() and 0xf
-                13 -> s.cx = s.homeX
-                14 -> s.customFont = true
-                15 -> s.customFont = false
-                else -> drawChar(s, code, waitFrames)
+
+                12 -> {
+                    s.fg = param() and 0xf
+                }
+
+                13 -> {
+                    s.cx = s.homeX
+                }
+
+                14 -> {
+                    s.customFont = true
+                }
+
+                15 -> {
+                    s.customFont = false
+                }
+
+                else -> {
+                    drawChar(s, code, waitFrames)
+                }
             }
         }
         return result(s, stopped = false)
@@ -278,18 +346,39 @@ internal class Printer(
         on: Boolean,
     ) {
         when (mode) {
-            'w' -> s.wide = on
-            't' -> s.tall = on
-            '=' -> s.stripey = on
+            'w' -> {
+                s.wide = on
+            }
+
+            't' -> {
+                s.tall = on
+            }
+
+            '=' -> {
+                s.stripey = on
+            }
+
             'p' -> {
                 s.wide = on
                 s.tall = on
                 s.stripey = on
             }
-            'i' -> s.invert = on
-            'b' -> s.padding = on
-            '#' -> s.solid = on
-            'u' -> s.underline = on
+
+            'i' -> {
+                s.invert = on
+            }
+
+            'b' -> {
+                s.padding = on
+            }
+
+            '#' -> {
+                s.solid = on
+            }
+
+            'u' -> {
+                s.underline = on
+            }
         }
     }
 

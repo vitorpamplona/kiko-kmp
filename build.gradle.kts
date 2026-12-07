@@ -23,7 +23,7 @@ allprojects {
 
             // Same ktlint and header as Amethyst, where this code started, and the other
             // libraries, so a file moved between the repos formats identically on every side.
-            ktlint("1.7.1")
+            ktlint("1.8.0")
             licenseHeaderFile(
                 rootProject.file("spotless/copyright.kt"),
                 "@file:|package|import|class|object|sealed|open|interface|abstract ",

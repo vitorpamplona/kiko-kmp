@@ -188,17 +188,39 @@ internal class Audio(
         }
         while (i < spec.length && notes < 32) {
             when (val c = spec[i++]) {
-                's' -> speed = maxOf(1, param())
+                's' -> {
+                    speed = maxOf(1, param())
+                }
+
                 'l' -> {
                     loopStart = param()
                     loopEnd = param()
                 }
-                'i' -> instrument = param() and 15
-                'v' -> volume = param() and 7
-                'x' -> effect = param() and 7
-                '<' -> volume = maxOf(0, volume - 1)
-                '>' -> volume = minOf(7, volume + 1)
-                '.' -> write(0, 0)
+
+                'i' -> {
+                    instrument = param() and 15
+                }
+
+                'v' -> {
+                    volume = param() and 7
+                }
+
+                'x' -> {
+                    effect = param() and 7
+                }
+
+                '<' -> {
+                    volume = maxOf(0, volume - 1)
+                }
+
+                '>' -> {
+                    volume = minOf(7, volume + 1)
+                }
+
+                '.' -> {
+                    write(0, 0)
+                }
+
                 in 'a'..'g', in 'A'..'G' -> {
                     var semitone = SEMITONES[c.lowercaseChar() - 'a']
                     if (i < spec.length && spec[i] == '#') {
@@ -287,14 +309,23 @@ internal class Audio(
                 ((ram[Addr.MUSIC + pattern * 4 + 2] shr 7) shl 2)
         channels.forEach { if (it.fromMusic) stop(it) }
         when {
-            flags and 4 != 0 -> pattern = -1
+            flags and 4 != 0 -> {
+                pattern = -1
+            }
+
             flags and 2 != 0 -> {
                 var back = pattern
                 while (back > 0 && ram[Addr.MUSIC + back * 4] shr 7 == 0) back--
                 startPattern(back)
             }
-            pattern + 1 > 63 -> pattern = -1
-            else -> startPattern(pattern + 1)
+
+            pattern + 1 > 63 -> {
+                pattern = -1
+            }
+
+            else -> {
+                startPattern(pattern + 1)
+            }
         }
     }
 
@@ -370,11 +401,25 @@ internal class Audio(
         into.custom = word and 0x8000 != 0
         val progress = v.sampleInNote.toDouble() / (speed * TICK)
         when (into.effect) {
-            1 -> if (v.prevPitch >= 0) into.pitch = v.prevPitch + (into.pitch - v.prevPitch) * progress
-            2 -> into.pitch += 0.25 * sin(2 * PI * 7.5 * v.elapsed / SAMPLE_RATE)
-            3 -> {} // the drop is applied to the frequency, see dropFactor
-            4 -> into.volume *= progress
-            5 -> into.volume *= 1 - progress
+            1 -> {
+                if (v.prevPitch >= 0) into.pitch = v.prevPitch + (into.pitch - v.prevPitch) * progress
+            }
+
+            2 -> {
+                into.pitch += 0.25 * sin(2 * PI * 7.5 * v.elapsed / SAMPLE_RATE)
+            }
+
+            // the drop is applied to the frequency, see dropFactor
+            3 -> {}
+
+            4 -> {
+                into.volume *= progress
+            }
+
+            5 -> {
+                into.volume *= 1 - progress
+            }
+
             6, 7 -> {
                 val step = if (into.effect == 6) (if (speed <= 8) 2 else 4) else (if (speed <= 8) 4 else 8)
                 val group = v.note and 3.inv()
@@ -475,9 +520,18 @@ internal class Audio(
                 v.note = loopStart
                 true
             }
-            loopEnd == 0 && loopStart > 0 && v.note >= loopStart -> false
-            v.note >= v.endNote -> false
-            else -> true
+
+            loopEnd == 0 && loopStart > 0 && v.note >= loopStart -> {
+                false
+            }
+
+            v.note >= v.endNote -> {
+                false
+            }
+
+            else -> {
+                true
+            }
         }
     }
 
@@ -490,19 +544,40 @@ internal class Audio(
     ): Double {
         val t = v.phase
         return when (wave) {
-            0 -> tri(t)
-            1 -> if (t < 0.875) t / 0.875 * 2 - 1 else 1 - (t - 0.875) / 0.125 * 2
-            2 -> (2 * t - 1) * 0.7
-            3 -> if (t < 0.5) 0.5 else -0.5
-            4 -> if (t < 0.3125) 0.5 else -0.5
-            5 -> (if (t < 0.5) 3 - abs(24 * t - 6) else 1 - abs(16 * t - 12)) / 3
+            0 -> {
+                tri(t)
+            }
+
+            1 -> {
+                if (t < 0.875) t / 0.875 * 2 - 1 else 1 - (t - 0.875) / 0.125 * 2
+            }
+
+            2 -> {
+                (2 * t - 1) * 0.7
+            }
+
+            3 -> {
+                if (t < 0.5) 0.5 else -0.5
+            }
+
+            4 -> {
+                if (t < 0.3125) 0.5 else -0.5
+            }
+
+            5 -> {
+                (if (t < 0.5) 3 - abs(24 * t - 6) else 1 - abs(16 * t - 12)) / 3
+            }
+
             6 -> {
                 // Noise whose brightness follows the pitch.
                 if ((t + freq / SAMPLE_RATE) >= 1.0 || random.nextInt(8) == 0) v.noiseTarget = random.nextDouble() * 2 - 1
                 v.noise += (v.noiseTarget - v.noise) * minOf(1.0, freq * 16 / SAMPLE_RATE)
                 v.noise
             }
-            else -> (tri(t) + tri(v.phase2)) * 0.5
+
+            else -> {
+                (tri(t) + tri(v.phase2)) * 0.5
+            }
         }
     }
 

@@ -70,24 +70,29 @@ private fun StatusText(
     labels: KikoLabels,
 ) {
     when (status) {
-        KikoPlayer.Status.Loading ->
+        KikoPlayer.Status.Loading -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 Column(horizontalAlignment = Alignment.CenterHorizontally) {
                     Spinner()
                     Hint(labels.loading, Modifier.padding(16.dp))
                 }
             }
-        is KikoPlayer.Status.Failed ->
+        }
+
+        is KikoPlayer.Status.Failed -> {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                 val text = if (status.reason == KikoPlayer.Reason.NOT_A_CART) labels.notACart else labels.noCart
                 Hint(text, Modifier.padding(32.dp))
             }
+        }
+
         is KikoPlayer.Status.Stopped -> {
             // The game's last screen (with any error drawn on it) stays up; this only labels it.
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 Hint(if (status.error == null) labels.gameEnded else labels.gameError, Modifier.padding(16.dp))
             }
         }
+
         KikoPlayer.Status.Playing -> {}
     }
 }

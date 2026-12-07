@@ -40,10 +40,14 @@ internal object CodeCompression {
     ): String {
         fun at(i: Int) = if (i < end) rom[i].toInt() and 0xff else 0
         return when {
-            at(start) == ':'.code && at(start + 1) == 'c'.code && at(start + 2) == ':'.code && at(start + 3) == 0 ->
+            at(start) == ':'.code && at(start + 1) == 'c'.code && at(start + 2) == ':'.code && at(start + 3) == 0 -> {
                 decodeOld(rom, start, end)
-            at(start) == 0 && at(start + 1) == 'p'.code && at(start + 2) == 'x'.code && at(start + 3) == 'a'.code ->
+            }
+
+            at(start) == 0 && at(start + 1) == 'p'.code && at(start + 2) == 'x'.code && at(start + 3) == 'a'.code -> {
                 decodePxa(rom, start, end)
+            }
+
             else -> {
                 var stop = start
                 while (stop < end && rom[stop].toInt() != 0) stop++
@@ -67,8 +71,14 @@ internal object CodeCompression {
         while (out.length < length) {
             val b = at(i++)
             when {
-                b == 0 -> out.append(at(i++).toChar())
-                b <= 0x3b -> out.append(OLD_TABLE[b - 1])
+                b == 0 -> {
+                    out.append(at(i++).toChar())
+                }
+
+                b <= 0x3b -> {
+                    out.append(OLD_TABLE[b - 1])
+                }
+
                 else -> {
                     val next = at(i++)
                     val offset = (b - 0x3c) * 16 + (next and 0xf)

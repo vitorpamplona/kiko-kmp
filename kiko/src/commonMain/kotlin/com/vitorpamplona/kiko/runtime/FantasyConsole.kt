@@ -229,11 +229,15 @@ public class FantasyConsole(
                 val main: suspend () -> Unit = { mainLoop(body) }
                 interp.scheduler.post { main.startCoroutine(Continuation(EmptyCoroutineContext) { ended(it) }) }
             }
+
             waiter != null -> {
                 frameWaiter = null
                 interp.scheduler.post { waiter.resume(Unit) }
             }
-            else -> return
+
+            else -> {
+                return
+            }
         }
         interp.scheduler.run()
         frameCount++
@@ -261,11 +265,16 @@ public class FantasyConsole(
         }
         when (val action = menu.step(input, fps)) {
             PauseMenu.Action.None -> {}
-            PauseMenu.Action.Resume -> menu.close()
+
+            PauseMenu.Action.Resume -> {
+                menu.close()
+            }
+
             PauseMenu.Action.Reset -> {
                 menu.close()
                 boot()
             }
+
             is PauseMenu.Action.Call -> {
                 val keepOpen = callNow(action.callback, listOf(Fix.fromInt(action.buttons)))?.firstOrNull()
                 if (keepOpen != true) menu.close()
@@ -373,18 +382,37 @@ public class FantasyConsole(
     private fun ended(result: Result<Unit>) {
         val e = result.exceptionOrNull()
         when (e) {
-            null -> state = State.FINISHED
-            is RestartRequest -> restartRequested = true
-            is StopRequest -> state = State.STOPPED
-            is LoadRequest -> switchTo(e)
-            is LuaAbort -> state = State.STOPPED
-            is LuaError -> fail("runtime error ${e.luaMessage}", e.trace)
-            else ->
+            null -> {
+                state = State.FINISHED
+            }
+
+            is RestartRequest -> {
+                restartRequested = true
+            }
+
+            is StopRequest -> {
+                state = State.STOPPED
+            }
+
+            is LoadRequest -> {
+                switchTo(e)
+            }
+
+            is LuaAbort -> {
+                state = State.STOPPED
+            }
+
+            is LuaError -> {
+                fail("runtime error ${e.luaMessage}", e.trace)
+            }
+
+            else -> {
                 if (e::class.simpleName == "StackOverflowError") {
                     fail("runtime error: stack overflow")
                 } else {
                     fail("internal error: $e")
                 }
+            }
         }
     }
 

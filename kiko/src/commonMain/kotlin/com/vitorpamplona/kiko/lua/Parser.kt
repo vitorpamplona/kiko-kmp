@@ -172,41 +172,65 @@ internal class Parser(
                 next()
                 null
             }
-            T.IF -> ifStat()
-            T.WHILE -> whileStat()
+
+            T.IF -> {
+                ifStat()
+            }
+
+            T.WHILE -> {
+                whileStat()
+            }
+
             T.DO -> {
                 next()
                 val b = block()
                 expect(T.END, "end")
                 DoStat(line, b)
             }
-            T.FOR -> forStat()
-            T.REPEAT -> repeatStat()
-            T.FUNCTION -> functionStat()
+
+            T.FOR -> {
+                forStat()
+            }
+
+            T.REPEAT -> {
+                repeatStat()
+            }
+
+            T.FUNCTION -> {
+                functionStat()
+            }
+
             T.LOCAL -> {
                 next()
                 if (accept(T.FUNCTION)) localFunction(line) else localStat(line)
             }
+
             T.DBCOLON -> {
                 next()
                 val name = expectName()
                 expect(T.DBCOLON, "::")
                 LabelStat(line, name)
             }
+
             T.BREAK -> {
                 next()
                 BreakStat(line)
             }
+
             T.GOTO -> {
                 next()
                 GotoStat(line, expectName())
             }
+
             T.QUESTION -> {
                 next()
                 val args = if (peek.line == line && !blockFollow(line)) exprList() else emptyArray()
                 CallStat(line, CallExpr(GlobalExpr("print"), args))
             }
-            else -> exprStat()
+
+            else -> {
+                exprStat()
+            }
         }
     }
 
@@ -233,12 +257,19 @@ internal class Parser(
         while (true) {
             val t = tokens[i]
             when (t.type) {
-                T.LPAREN -> depth++
+                T.LPAREN -> {
+                    depth++
+                }
+
                 T.RPAREN -> {
                     depth--
                     if (depth == 0) break
                 }
-                T.EOF -> return false
+
+                T.EOF -> {
+                    return false
+                }
+
                 else -> {}
             }
             i++
@@ -490,49 +521,70 @@ internal class Parser(
                 next()
                 ConstExpr(t.number)
             }
+
             T.STRING -> {
                 next()
                 ConstExpr(t.text)
             }
+
             T.NIL -> {
                 next()
                 ConstExpr(null)
             }
+
             T.TRUE -> {
                 next()
                 ConstExpr(true)
             }
+
             T.FALSE -> {
                 next()
                 ConstExpr(false)
             }
+
             T.DOTS -> {
                 next()
                 if (!fs.isVararg) throw error("cannot use '...' outside a vararg function")
                 VarargExpr()
             }
-            T.LBRACE -> table()
-            T.FUNCTION -> functionBody(false, "anonymous", next().line)
+
+            T.LBRACE -> {
+                table()
+            }
+
+            T.FUNCTION -> {
+                functionBody(false, "anonymous", next().line)
+            }
+
             T.QUESTION -> {
                 // `?` is shorthand for print( … ) to the end of the line, even inside an expression.
                 val line = next().line
                 val args = if (peek.line == line && !blockFollow(line)) exprList() else emptyArray()
                 CallExpr(GlobalExpr("print"), args)
             }
-            else -> suffixedExpr()
+
+            else -> {
+                suffixedExpr()
+            }
         }
     }
 
     private fun primaryExpr(): Expr =
         when (peek.type) {
-            T.NAME -> singleVar(next().text)
+            T.NAME -> {
+                singleVar(next().text)
+            }
+
             T.LPAREN -> {
                 next()
                 val e = expr()
                 expect(T.RPAREN, ")")
                 if (e.isMulti) ParenExpr(e) else e
             }
-            else -> throw error("unexpected symbol near '${describe(peek)}'")
+
+            else -> {
+                throw error("unexpected symbol near '${describe(peek)}'")
+            }
         }
 
     private fun suffixedExpr(): Expr {
@@ -544,27 +596,41 @@ internal class Parser(
                         next()
                         IndexExpr(e, ConstExpr(expectName()))
                     }
+
                     T.LBRACKET -> {
                         next()
                         val k = expr()
                         expect(T.RBRACKET, "]")
                         IndexExpr(e, k)
                     }
+
                     T.COLON -> {
                         next()
                         val name = expectName()
                         MethodCallExpr(e, name, callArgs())
                     }
-                    T.LPAREN, T.STRING, T.LBRACE -> CallExpr(e, callArgs())
-                    else -> return e
+
+                    T.LPAREN, T.STRING, T.LBRACE -> {
+                        CallExpr(e, callArgs())
+                    }
+
+                    else -> {
+                        return e
+                    }
                 }
         }
     }
 
     private fun callArgs(): Array<Expr> =
         when (peek.type) {
-            T.STRING -> arrayOf(ConstExpr(next().text))
-            T.LBRACE -> arrayOf(table())
+            T.STRING -> {
+                arrayOf(ConstExpr(next().text))
+            }
+
+            T.LBRACE -> {
+                arrayOf(table())
+            }
+
             T.LPAREN -> {
                 next()
                 if (accept(T.RPAREN)) {
@@ -575,7 +641,10 @@ internal class Parser(
                     args
                 }
             }
-            else -> throw error("function arguments expected")
+
+            else -> {
+                throw error("function arguments expected")
+            }
         }
 
     private fun table(): Expr {

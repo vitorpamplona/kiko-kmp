@@ -259,13 +259,34 @@ internal class Interpreter {
         b: Expr? = null,
     ): Any? {
         when (op) {
-            T.EQ -> return equals(x, y)
-            T.NE -> return !equals(x, y)
-            T.LT -> return lessThan(x, y)
-            T.LE -> return lessEqual(x, y)
-            T.GT -> return lessThan(y, x)
-            T.GE -> return lessEqual(y, x)
-            T.CONCAT -> return concat(x, y, a, b)
+            T.EQ -> {
+                return equals(x, y)
+            }
+
+            T.NE -> {
+                return !equals(x, y)
+            }
+
+            T.LT -> {
+                return lessThan(x, y)
+            }
+
+            T.LE -> {
+                return lessEqual(x, y)
+            }
+
+            T.GT -> {
+                return lessThan(y, x)
+            }
+
+            T.GE -> {
+                return lessEqual(y, x)
+            }
+
+            T.CONCAT -> {
+                return concat(x, y, a, b)
+            }
+
             else -> {}
         }
         val nx = toNumber(x)
@@ -309,7 +330,10 @@ internal class Interpreter {
         source: Expr? = null,
     ): Any? {
         when (op) {
-            T.HASH -> return length(x, source)
+            T.HASH -> {
+                return length(x, source)
+            }
+
             T.AT, T.PERCENT, T.DOLLAR -> {
                 val addr = Fix.toInt(toNumber(x) ?: 0)
                 val mem = memory ?: return 0
@@ -319,6 +343,7 @@ internal class Interpreter {
                     else -> mem.peek4(addr)
                 }
             }
+
             else -> {}
         }
         val n = toNumber(x)

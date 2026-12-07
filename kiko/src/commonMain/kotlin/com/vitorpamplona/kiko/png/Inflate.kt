@@ -51,13 +51,22 @@ internal object Inflate {
         do {
             val last = r.bits(1) == 1
             when (r.bits(2)) {
-                0 -> stored(r, out)
-                1 -> block(r, out, FIXED_LITERALS, FIXED_DISTANCES)
+                0 -> {
+                    stored(r, out)
+                }
+
+                1 -> {
+                    block(r, out, FIXED_LITERALS, FIXED_DISTANCES)
+                }
+
                 2 -> {
                     val (lit, dist) = dynamicTables(r)
                     block(r, out, lit, dist)
                 }
-                else -> throw Corrupt("bad block type")
+
+                else -> {
+                    throw Corrupt("bad block type")
+                }
             }
         } while (!last)
         return out.toByteArray()
@@ -180,8 +189,14 @@ internal object Inflate {
         while (true) {
             val sym = literals.decode(r)
             when {
-                sym < 256 -> out.put(sym)
-                sym == 256 -> return
+                sym < 256 -> {
+                    out.put(sym)
+                }
+
+                sym == 256 -> {
+                    return
+                }
+
                 else -> {
                     val li = sym - 257
                     if (li >= 29) throw Corrupt("bad length symbol")
@@ -208,7 +223,10 @@ internal object Inflate {
         while (i < nLit + nDist) {
             val sym = codeHuffman.decode(r)
             when {
-                sym < 16 -> lengths[i++] = sym
+                sym < 16 -> {
+                    lengths[i++] = sym
+                }
+
                 else -> {
                     val (value, repeat) =
                         when (sym) {
@@ -216,8 +234,14 @@ internal object Inflate {
                                 if (i == 0) throw Corrupt("repeat with no previous length")
                                 lengths[i - 1] to 3 + r.bits(2)
                             }
-                            17 -> 0 to 3 + r.bits(3)
-                            else -> 0 to 11 + r.bits(7)
+
+                            17 -> {
+                                0 to 3 + r.bits(3)
+                            }
+
+                            else -> {
+                                0 to 11 + r.bits(7)
+                            }
                         }
                     if (i + repeat > lengths.size) throw Corrupt("too many lengths")
                     repeat(repeat) { lengths[i++] = value }
