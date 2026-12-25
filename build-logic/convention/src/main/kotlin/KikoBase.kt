@@ -51,7 +51,12 @@ internal fun Project.configureKikoLibrary(withHostTest: Boolean) {
 
         targets.withType(KotlinMultiplatformAndroidLibraryTarget::class.java).configureEach {
             namespace = "com.vitorpamplona." + project.name.replace('-', '.')
-            compileSdk = sdk("android-compileSdk")
+            compileSdk {
+                version =
+                    release(sdk("android-compileSdk")) {
+                        minorApiLevel = sdk("android-compileSdkMinor")
+                    }
+            }
             minSdk = sdk("android-minSdk")
             compilerOptions {
                 jvmTarget.set(JvmTarget.JVM_17)
