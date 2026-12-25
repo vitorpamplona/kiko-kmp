@@ -121,7 +121,7 @@ internal class SaveBuffer(
         saved = saved + (id to values)
         if (store == null) return
         unsaved.update { it + (id to values) }
-        writer.value // started on the first save
+        val _ = writer.value // started on the first save
         wake.trySend(Unit)
     }
 

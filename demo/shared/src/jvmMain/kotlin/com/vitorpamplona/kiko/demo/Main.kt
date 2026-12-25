@@ -49,7 +49,7 @@ fun main(args: Array<String>) =
             title = "kiko demo",
             state = rememberWindowState(width = 600.dp, height = 760.dp),
         ) {
-            val openCart = { pickCart(window)?.let { cart = OpenedCart(it) } }
+            val openCart: () -> Unit = { pickCart(window)?.let { cart = OpenedCart(it) } }
             MenuBar {
                 Menu("File") {
                     Item("Open cart…", shortcut = KeyShortcut(Key.O, ctrl = true)) { openCart() }
